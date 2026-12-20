@@ -1,0 +1,50 @@
+{
+  "companyName": "Wish2Dev",
+  "appName": "AI Gateway",
+  "tagline": "Transparenz über KI-Nutzung, Kosten und Guardrails",
+  "logo": {
+    "light": "logo-light.png",
+    "dark": "logo-dark.png",
+    "icon": "icon.png"
+  },
+  "favicon": "icon.png",
+  "colors": {
+    "primary": "#43c6ff",
+    "primaryForeground": "#04131c",
+    "accent": "#7c5cff",
+    "success": "#16a34a",
+    "warning": "#f59e0b",
+    "danger": "#ef4444",
+    "chart": [
+      "#1f9fd8",
+      "#f47230",
+      "#00b894",
+      "#f2a600",
+      "#ee7fac",
+      "#6a4ce2"
+    ],
+    "chartDark": [
+      "#2fa8e0",
+      "#e76624",
+      "#00a888",
+      "#d28e05",
+      "#e24d8b",
+      "#9887ef"
+    ]
+  },
+  "theme": {
+    "defaultMode": "system",
+    "radius": "0.875rem",
+    "fontFamily": "\"Inter Variable\", \"Inter\", ui-sans-serif, system-ui, sans-serif"
+  },
+  "locale": "de-DE",
+  "currency": "USD",
+  "login": {
+    "headline": "Willkommen im AI Gateway",
+    "subline": "Melde dich an, um Nutzung, Budgets und Guardrails deiner KI-Plattform zu verwalten."
+  },
+  "footer": {
+    "text": "© Wish2Dev",
+    "links": []
+  }
+}

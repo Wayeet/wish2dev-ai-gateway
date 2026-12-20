@@ -1,0 +1,18 @@
+import { useBranding } from '@/providers/branding-provider';
+import { cn } from '@/lib/utils';
+
+/** Logo aus dem Branding – fällt auf Icon + Firmenname zurück. */
+export function BrandLogo({ variant = 'full', className }: { variant?: 'full' | 'icon'; className?: string }) {
+  const { branding, logo } = useBranding();
+  const src = variant === 'icon' ? (branding.logo.icon ?? logo) : logo;
+
+  if (!src) {
+    return (
+      <span className={cn('inline-flex items-center gap-2 font-semibold tracking-tight', className)}>
+        <span className="grid size-8 place-items-center rounded-lg bg-brand text-brand-foreground">{branding.companyName.charAt(0)}</span>
+        {variant === 'full' && branding.companyName}
+      </span>
+    );
+  }
+  return <img src={src} alt={branding.companyName} className={cn('object-contain', className)} draggable={false} />;
+}

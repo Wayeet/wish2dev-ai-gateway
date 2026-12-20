@@ -1,0 +1,11 @@
+node_modules/
+dist/
+data/
+backend/data/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+config/branding.json.tmp

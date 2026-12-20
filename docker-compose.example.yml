@@ -1,0 +1,46 @@
+# Beispiel: Dashboard in einen bestehenden LiteLLM-Stack einbinden.
+# Den Service-Block unter "services:" in die eigene docker-compose.yml
+# übernehmen und die Werte in der .env anpassen.
+
+services:
+  # … bestehende Services, z.B.:
+  # litellm:
+  #   image: ghcr.io/berriai/litellm:main-stable
+  #   …
+
+  ai-gateway-dashboard:
+    image: wish2dev/ai-gateway-dashboard:latest   # oder: build: ./wish2dev-ai-gateway
+    restart: unless-stopped
+    depends_on:
+      - litellm
+    environment:
+      # Interner Service-Name des LiteLLM-Containers im selben Netzwerk
+      LITELLM_BASE_URL: http://litellm:4000
+      # Master-Key (oder Key mit Rolle proxy_admin) – bleibt im Backend
+      LITELLM_API_KEY: ${LITELLM_MASTER_KEY}
+      # Erster Admin des Dashboards (nur beim allerersten Start relevant)
+      ADMIN_USERNAME: ${DASHBOARD_ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${DASHBOARD_ADMIN_PASSWORD}
+      # Mind. 32 Zeichen, z.B. `openssl rand -hex 32`
+      JWT_SECRET: ${DASHBOARD_JWT_SECRET}
+      # Hinter TLS-Reverse-Proxy:
+      COOKIE_SECURE: "true"
+      TRUST_PROXY: "true"
+    volumes:
+      # Benutzer-Datenbank (SQLite)
+      - dashboard-data:/app/data
+      # Whitelabel: branding.json + Logos – direkt editierbar, Änderungen ohne Neustart
+      - ./dashboard-branding:/app/config
+    # Entweder Port freigeben …
+    ports:
+      - "3000:3000"
+    # … oder hinter Traefik betreiben (Ports dann weglassen):
+    # labels:
+    #   - traefik.enable=true
+    #   - traefik.http.routers.ai-dashboard.rule=Host(`ai.example.com`)
+    #   - traefik.http.routers.ai-dashboard.entrypoints=websecure
+    #   - traefik.http.routers.ai-dashboard.tls.certresolver=letsencrypt
+    #   - traefik.http.services.ai-dashboard.loadbalancer.server.port=3000
+
+volumes:
+  dashboard-data:

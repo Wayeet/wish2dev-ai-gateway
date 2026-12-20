@@ -1,0 +1,1 @@
+All Agent- and Context information can be found in @AGENTS.md

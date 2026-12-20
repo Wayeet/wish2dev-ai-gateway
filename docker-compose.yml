@@ -1,0 +1,32 @@
+# Eigenständiger Stack für Tests/Demos: Dashboard + Mock-LiteLLM.
+# Für die Einbindung in einen bestehenden LiteLLM-Stack siehe
+# docker-compose.example.yml und README.md.
+services:
+  ai-gateway-dashboard:
+    build: .
+    image: wish2dev/ai-gateway-dashboard:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      LITELLM_BASE_URL: http://mock-litellm:4000
+      LITELLM_API_KEY: sk-mock-master-key
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: bitte-aendern-123
+    volumes:
+      - dashboard-data:/app/data
+      - dashboard-config:/app/config
+    depends_on:
+      - mock-litellm
+
+  mock-litellm:
+    image: node:22-alpine
+    command: ["node", "/mock/server.mjs"]
+    volumes:
+      - ./dev/mock-litellm:/mock:ro
+    expose:
+      - "4000"
+
+volumes:
+  dashboard-data:
+  dashboard-config:
