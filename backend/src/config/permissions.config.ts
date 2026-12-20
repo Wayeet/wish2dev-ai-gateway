@@ -30,12 +30,12 @@ export const PERMISSION_LABELS: Record<Permission, { label: string; description:
     description: 'Detaillierte KPIs nach Modell, Provider, Key, Team und User',
   },
   'spending.view': {
-    group: 'Spending',
+    group: 'Ausgaben',
     label: 'Budgets ansehen',
     description: 'Budgets und Ausgaben von Teams, Usern und Keys',
   },
   'spending.edit': {
-    group: 'Spending',
+    group: 'Ausgaben',
     label: 'Budgets bearbeiten',
     description: 'Budgets setzen, ändern und Modell-Budgets zuweisen',
   },

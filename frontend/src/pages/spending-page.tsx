@@ -49,7 +49,7 @@ export default function SpendingPage() {
 
   const header = (
     <PageHeader
-      title="Spending"
+      title="Ausgaben"
       description="Budgets und laufende Ausgaben. Lege fest, ob ein Budget auf einem Team, einem User oder einem API-Key liegt – und begrenze bei Bedarf einzelne Modelle."
       actions={
         canEdit && (

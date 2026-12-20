@@ -41,7 +41,7 @@ interface NavEntry extends SpotlightNavItem {
 const NAV: NavEntry[] = [
   { to: '/', label: 'Dashboard', icon: <LayoutDashboard className="size-4" />, permission: 'dashboard.view' },
   { to: '/usage', label: 'Nutzung', icon: <BarChart3 className="size-4" />, permission: 'usage.view' },
-  { to: '/spending', label: 'Spending', icon: <Wallet className="size-4" />, permission: 'spending.view' },
+  { to: '/spending', label: 'Ausgaben', icon: <Wallet className="size-4" />, permission: 'spending.view' },
   { to: '/guardrails', label: 'Guardrails', icon: <ShieldCheck className="size-4" />, permission: 'guardrails.view' },
   { to: '/models', label: 'Modelle', icon: <Boxes className="size-4" />, permission: 'models.view' },
 ];
