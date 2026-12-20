@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PageSkeleton } from '@/components/common/states';
 import { AppShell } from '@/components/layout/app-shell';
-import { HomeRedirect, RequireAdmin, RequireAuth, RequirePermission } from '@/components/layout/route-guards';
+import { HomeRedirect, RequireAdmin, RequireAuth, RequireBrandingAccess, RequirePermission } from '@/components/layout/route-guards';
 import LoginPage from '@/pages/login-page';
 
 const DashboardPage = lazy(() => import('@/pages/dashboard-page'));
@@ -42,7 +42,7 @@ export default function App() {
           <Route path="models" element={<Guarded permission="models.view"><ModelsPage /></Guarded>} />
           <Route path="profile" element={<Lazy><ProfilePage /></Lazy>} />
           <Route path="admin/users" element={<RequireAdmin><Lazy><UsersPage /></Lazy></RequireAdmin>} />
-          <Route path="admin/branding" element={<RequireAdmin><Lazy><BrandingPage /></Lazy></RequireAdmin>} />
+          <Route path="admin/branding" element={<RequireBrandingAccess><Lazy><BrandingPage /></Lazy></RequireBrandingAccess>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

@@ -94,6 +94,7 @@ Dann <http://localhost:5173> öffnen und mit `ADMIN_USERNAME` / `ADMIN_PASSWORD`
 | `ADMIN_USERNAME` | | `admin` | Erster Administrator (nur wenn noch kein Benutzer existiert) |
 | `ADMIN_PASSWORD` | beim 1. Start | – | Passwort des ersten Administrators (≥ 8 Zeichen). Wird **nur** verwendet, solange noch kein Benutzer existiert |
 | `ADMIN_RESET_PASSWORD` | | `false` | Notfall-Reset: `true` setzt beim Start das Passwort von `ADMIN_USERNAME` auf `ADMIN_PASSWORD` (und macht ihn wieder zum aktiven Admin). Danach wieder entfernen |
+| `BRANDING_USERS` | | – (alle Admins) | Kommagetrennte **Benutzernamen**, die das Branding sehen und ändern dürfen (z.B. `admin,designer`). Gilt unabhängig von der Rolle; ist die Variable gesetzt, sehen andere Admins den Menüpunkt nicht mehr. Bewusst Benutzername statt E-Mail, da Benutzer ihre E-Mail selbst ändern können |
 | `JWT_SECRET` | empfohlen | generiert | Secret für Session-Tokens (≥ 32 Zeichen). Ohne Angabe wird eines erzeugt und in `DATA_DIR/.jwt-secret` gespeichert |
 | `SESSION_TTL_HOURS` | | `12` | Gültigkeit einer Anmeldung |
 | `COOKIE_SECURE` | | `false` | `true`, wenn das Dashboard per HTTPS erreichbar ist |

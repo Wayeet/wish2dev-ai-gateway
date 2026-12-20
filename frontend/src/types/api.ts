@@ -19,6 +19,7 @@ export interface DashboardUser {
   role: Role;
   permissions: Permission[];
   effectivePermissions: Permission[];
+  canManageBranding: boolean;
   active: boolean;
   createdAt: string;
   updatedAt: string;

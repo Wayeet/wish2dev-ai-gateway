@@ -7,6 +7,7 @@ import {
   type Permission,
   type Role,
 } from '../config/permissions.config.js';
+import { env } from '../config/env.config.js';
 import { HttpError } from '../utils/http-error.util.js';
 import { hashPassword } from '../utils/password.util.js';
 
@@ -35,6 +36,8 @@ export interface DashboardUser {
   permissions: Permission[];
   /** Tatsächlich wirksame Rechte. */
   effectivePermissions: Permission[];
+  /** Darf das Branding verwalten (über BRANDING_USERS, sonst alle Admins). */
+  canManageBranding: boolean;
   active: boolean;
   createdAt: string;
   updatedAt: string;
@@ -65,6 +68,9 @@ function toUser(row: UserRow): UserWithSecrets {
     role: row.role,
     permissions,
     effectivePermissions: row.role === 'admin' ? [...PERMISSIONS] : permissions,
+    canManageBranding:
+      row.active === 1 &&
+      (env.BRANDING_USERS.length > 0 ? env.BRANDING_USERS.includes(row.username) : row.role === 'admin'),
     active: row.active === 1,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

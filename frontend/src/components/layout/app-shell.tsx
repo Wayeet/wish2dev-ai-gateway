@@ -53,7 +53,7 @@ const THEME_OPTIONS: { value: ThemeMode; label: string; icon: React.ReactNode }[
 ];
 
 export function AppShell() {
-  const { user, can, isAdmin, logout } = useAuth();
+  const { user, can, isAdmin, canManageBranding, logout } = useAuth();
   const { branding } = useBranding();
   const { mode, resolved, setMode } = useTheme();
   const navigate = useNavigate();
@@ -140,16 +140,20 @@ export function AppShell() {
                 <DropdownMenuItem className="gap-2" onSelect={() => navigate('/profile')}>
                   <UserRound className="size-4" /> Mein Profil
                 </DropdownMenuItem>
-                {isAdmin && (
+                {(isAdmin || canManageBranding) && (
                   <>
                     <DropdownMenuSeparator />
                     <DropdownMenuLabel className="text-xs text-muted-foreground">Administration</DropdownMenuLabel>
-                    <DropdownMenuItem className="gap-2" onSelect={() => navigate('/admin/users')}>
-                      <Users className="size-4" /> Benutzerverwaltung
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="gap-2" onSelect={() => navigate('/admin/branding')}>
-                      <Palette className="size-4" /> Branding
-                    </DropdownMenuItem>
+                    {isAdmin && (
+                      <DropdownMenuItem className="gap-2" onSelect={() => navigate('/admin/users')}>
+                        <Users className="size-4" /> Benutzerverwaltung
+                      </DropdownMenuItem>
+                    )}
+                    {canManageBranding && (
+                      <DropdownMenuItem className="gap-2" onSelect={() => navigate('/admin/branding')}>
+                        <Palette className="size-4" /> Branding
+                      </DropdownMenuItem>
+                    )}
                   </>
                 )}
                 <DropdownMenuSeparator />

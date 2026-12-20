@@ -23,6 +23,8 @@ services:
       # Erster Admin des Dashboards (nur beim allerersten Start relevant)
       ADMIN_USERNAME: ${DASHBOARD_ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${DASHBOARD_ADMIN_PASSWORD}
+      # Nur diese Benutzernamen dürfen das Branding ändern (leer = alle Admins)
+      BRANDING_USERS: ${DASHBOARD_BRANDING_USERS:-}
       # Mind. 32 Zeichen, z.B. `openssl rand -hex 32`
       JWT_SECRET: ${DASHBOARD_JWT_SECRET}
       # Hinter TLS-Reverse-Proxy:

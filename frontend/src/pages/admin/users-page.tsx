@@ -288,7 +288,7 @@ function UserDialog({ open, user, catalog, isSelf, onOpenChange }: { open: boole
             <div>
               <p className="text-sm font-medium">Funktionen</p>
               <p className="text-xs text-muted-foreground">
-                {role === 'admin' ? 'Administratoren haben automatisch Zugriff auf alle Funktionen sowie Benutzerverwaltung und Branding.' : 'Wähle aus, welche Bereiche dieser Benutzer sehen oder bearbeiten darf.'}
+                {role === 'admin' ? 'Administratoren haben automatisch Zugriff auf alle Funktionen und die Benutzerverwaltung. Das Branding steuert BRANDING_USERS in der .env.' : 'Wähle aus, welche Bereiche dieser Benutzer sehen oder bearbeiten darf.'}
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

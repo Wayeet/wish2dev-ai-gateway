@@ -13,6 +13,7 @@ interface AuthContextValue {
   permissionCatalog: PermissionInfo[];
   isLoading: boolean;
   isAdmin: boolean;
+  canManageBranding: boolean;
   can: (...permissions: Permission[]) => boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -60,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       permissionCatalog: data?.permissionCatalog ?? [],
       isLoading: isPending,
       isAdmin: user?.role === 'admin',
+      canManageBranding: !!user?.canManageBranding,
       can,
       login: async (username, password) => {
         await api.post('/auth/login', { username, password });

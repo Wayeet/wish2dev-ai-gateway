@@ -13,6 +13,13 @@ export function requirePermission(...permissions: Permission[]) {
   };
 }
 
+/** Branding: nur Benutzer aus BRANDING_USERS (bzw. ohne Angabe alle Admins). */
+export function requireBrandingAccess(req: Request, _res: Response, next: NextFunction) {
+  if (!req.user) return next(HttpError.unauthorized());
+  if (!req.user.canManageBranding) return next(HttpError.forbidden('Keine Berechtigung für das Branding'));
+  next();
+}
+
 export function requireAdmin(req: Request, _res: Response, next: NextFunction) {
   if (!req.user) return next(HttpError.unauthorized());
   if (req.user.role !== 'admin') return next(HttpError.forbidden('Nur für Administratoren'));

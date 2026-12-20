@@ -33,6 +33,15 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
+  /**
+   * Kommagetrennte Benutzernamen, die das Branding verwalten dürfen (z.B. `admin,designer`).
+   * Leer = alle Administratoren. Benutzernamen sind nach dem Anlegen nicht änderbar und
+   * eignen sich daher – anders als die vom Benutzer selbst editierbare E-Mail – als Merkmal.
+   */
+  BRANDING_USERS: z
+    .string()
+    .optional()
+    .transform((v) => (v ?? '').split(',').map((s) => s.trim()).filter(Boolean)),
 
   DATA_DIR: z.string().default('./data'),
   BRANDING_CONFIG_PATH: z.string().default('../config/branding.json'),

@@ -34,6 +34,11 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
   return isAdmin ? <>{children}</> : <NoAccess />;
 }
 
+export function RequireBrandingAccess({ children }: { children: ReactNode }) {
+  const { canManageBranding } = useAuth();
+  return canManageBranding ? <>{children}</> : <NoAccess />;
+}
+
 /** Startseite: Dashboard, oder – ohne Dashboard-Recht – die erste freigegebene Seite. */
 export function HomeRedirect({ children }: { children: ReactNode }) {
   const { can } = useAuth();
