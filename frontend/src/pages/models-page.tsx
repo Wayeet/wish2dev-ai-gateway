@@ -41,7 +41,7 @@ export default function ModelsPage() {
   const header = (
     <PageHeader
       title="Modelle"
-      description="Alle in LiteLLM angeschlossenen Modelle mit ihren Preisen (pro 1 Mio. Tokens), Fähigkeiten und der Nutzung der letzten 30 Tage."
+      description="Alle im Inference Backend angeschlossenen Modelle mit ihren Preisen (pro 1 Mio. Tokens), Fähigkeiten und der Nutzung der letzten 30 Tage."
       actions={
         <div className="flex rounded-full border bg-card p-0.5" role="group" aria-label="Ansicht">
           {(['table', 'cards'] as const).map((v) => (
@@ -88,7 +88,7 @@ export default function ModelsPage() {
   const exportCsv = () =>
     downloadCsv(
       'modelle.csv',
-      ['Modell', 'LiteLLM-Modell', 'Provider', 'Typ', 'Input / 1M', 'Output / 1M', 'Cache-Read / 1M', 'Cache-Write / 1M', 'Max. Input-Tokens', 'Max. Output-Tokens', 'Kosten 30 Tage', 'Anfragen 30 Tage'],
+      ['Modell', 'Backend-Modell', 'Provider', 'Typ', 'Input / 1M', 'Output / 1M', 'Cache-Read / 1M', 'Cache-Write / 1M', 'Max. Input-Tokens', 'Max. Output-Tokens', 'Kosten 30 Tage', 'Anfragen 30 Tage'],
       data.models.map((m) => [m.name, m.model, m.provider, m.mode, m.inputCostPerMTok, m.outputCostPerMTok, m.cacheReadCostPerMTok, m.cacheWriteCostPerMTok, m.maxInputTokens, m.maxOutputTokens, m.usage30d?.spend ?? 0, m.usage30d?.requests ?? 0]),
     );
 
@@ -105,7 +105,7 @@ export default function ModelsPage() {
       </div>
 
       {data.models.length === 0 ? (
-        <EmptyState icon={<Boxes className="size-6" />} title="Keine Modelle gefunden" description="In LiteLLM sind noch keine Modelle angeschlossen." />
+        <EmptyState icon={<Boxes className="size-6" />} title="Keine Modelle gefunden" description="Im Inference Backend sind noch keine Modelle angeschlossen." />
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Nach Provider filtern">
@@ -116,7 +116,7 @@ export default function ModelsPage() {
           </div>
 
           {view === 'table' ? (
-            <Section title="Modellübersicht" description="Preise in der Abrechnungswährung von LiteLLM" actions={<Button variant="outline" size="sm" className="gap-2" onClick={exportCsv}><Download className="size-4" /> CSV</Button>}>
+            <Section title="Modellübersicht" description="Preise in der Abrechnungswährung des Inference Backends" actions={<Button variant="outline" size="sm" className="gap-2" onClick={exportCsv}><Download className="size-4" /> CSV</Button>}>
               <DataTable rows={models} columns={columns} rowKey={(m) => m.id} searchText={(m) => `${m.name} ${m.model ?? ''} ${m.provider ?? ''}`} searchPlaceholder="Modell suchen …" initialSort={{ key: 'spend', dir: 'desc' }} pageSize={50} />
             </Section>
           ) : (
@@ -142,7 +142,7 @@ export default function ModelsPage() {
 function PriceCell({ value, custom }: { value: number | null; custom: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      {custom && <Badge variant="outline" className="px-1 py-0 text-[10px] font-normal" title="Eigener Preis in LiteLLM hinterlegt">eigen</Badge>}
+      {custom && <Badge variant="outline" className="px-1 py-0 text-[10px] font-normal" title="Eigener Preis im Inference Backend hinterlegt">eigen</Badge>}
       {formatPrice(value)}
     </span>
   );

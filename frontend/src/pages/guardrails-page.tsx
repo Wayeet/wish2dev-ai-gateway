@@ -91,7 +91,7 @@ export default function GuardrailsPage() {
   const header = (
     <PageHeader
       title="Guardrails"
-      description="Die in LiteLLM eingerichteten Schutzmechanismen. Hier weist du sie Teams und API-Keys zu oder entfernst sie – angelegt und konfiguriert werden Guardrails in LiteLLM."
+      description="Die im Inference Backend eingerichteten Schutzmechanismen. Hier weist du sie Teams und API-Keys zu oder entfernst sie – angelegt und konfiguriert werden Guardrails im Inference Backend."
     />
   );
 
@@ -158,14 +158,14 @@ export default function GuardrailsPage() {
       <WarningsBanner warnings={data.warnings} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <KpiCard highlight label="Guardrails in LiteLLM" value={data.guardrails.length} format={(v) => formatNumber(v)} icon={<ShieldCheck />} />
+        <KpiCard highlight label="Guardrails im Inference Backend" value={data.guardrails.length} format={(v) => formatNumber(v)} icon={<ShieldCheck />} />
         <KpiCard label="Global aktiv" value={data.guardrails.filter((g) => g.defaultOn).length} format={(v) => formatNumber(v)} icon={<Globe2 />} hint="gelten für alle Anfragen" />
         <KpiCard label="Teams mit Guardrails" value={targetsWithGuardrails.filter((t) => t.type === 'team').length} format={(v) => formatNumber(v)} icon={<UsersRound />} hint={`von ${data.targets.filter((t) => t.type === 'team').length} Teams`} />
         <KpiCard label="Keys mit Guardrails" value={targetsWithGuardrails.filter((t) => t.type === 'key').length} format={(v) => formatNumber(v)} icon={<KeyRound />} hint={`von ${data.targets.filter((t) => t.type === 'key').length} Keys`} />
       </div>
 
       {data.guardrails.length === 0 ? (
-        <EmptyState icon={<ShieldPlus className="size-6" />} title="Keine Guardrails vorhanden" description="In der LiteLLM-Instanz sind noch keine Guardrails eingerichtet. Sie werden in LiteLLM (config.yaml oder Admin-UI) angelegt und erscheinen dann hier." />
+        <EmptyState icon={<ShieldPlus className="size-6" />} title="Keine Guardrails vorhanden" description="Im Inference Backend sind noch keine Guardrails eingerichtet. Sie werden dort von einem Administrator angelegt und erscheinen dann hier." />
       ) : (
         <Tabs defaultValue="guardrails">
           <TabsList className="h-10 bg-card shadow-sm ring-1 ring-border">
@@ -196,7 +196,7 @@ export default function GuardrailsPage() {
                               <TooltipTrigger asChild>
                                 <Badge className="gap-1 bg-success/15 text-success hover:bg-success/15"><Globe2 className="size-3" /> Immer aktiv</Badge>
                               </TooltipTrigger>
-                              <TooltipContent>Dieses Guardrail ist in LiteLLM für alle Anfragen aktiviert (default_on).</TooltipContent>
+                              <TooltipContent>Dieses Guardrail ist im Inference Backend für alle Anfragen aktiviert.</TooltipContent>
                             </Tooltip>
                           )}
                           {g.location && <Badge variant="outline" className="font-normal">{g.location === 'db' ? 'Datenbank' : 'Config'}</Badge>}
@@ -253,7 +253,7 @@ function AssignDialog({ guardrail, targets, canEdit, onClose, onToggle, pending 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><ShieldCheck className="size-5 text-brand" /> {guardrail?.name}</DialogTitle>
           <DialogDescription>
-            {canEdit ? 'Lege fest, für welche Teams und API-Keys dieses Guardrail aktiv ist. Das Zuweisen erfordert LiteLLM Enterprise.' : 'Teams und API-Keys, denen dieses Guardrail zugewiesen ist.'}
+            {canEdit ? 'Lege fest, für welche Teams und API-Keys dieses Guardrail aktiv ist. Das Zuweisen erfordert die Enterprise-Lizenz des Inference Backends.' : 'Teams und API-Keys, denen dieses Guardrail zugewiesen ist.'}
           </DialogDescription>
         </DialogHeader>
         {guardrail?.defaultOn && (

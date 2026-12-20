@@ -160,7 +160,7 @@ export default function BrandingPage() {
               <Field label="Währung (ISO)"><Input value={draft.currency} maxLength={3} onChange={(e) => set('currency', e.target.value.toUpperCase())} /></Field>
               <Field label="Schriftart (CSS)" className="sm:col-span-2 lg:col-span-4"><Input value={draft.theme.fontFamily} onChange={(e) => set('theme', { ...draft.theme, fontFamily: e.target.value })} /></Field>
             </div>
-            <p className="mt-3 text-xs text-muted-foreground">Hinweis: LiteLLM rechnet Kosten in USD ab. Die Währung bestimmt nur die Darstellung, es findet keine Umrechnung statt.</p>
+            <p className="mt-3 text-xs text-muted-foreground">Hinweis: Das Inference Backend rechnet Kosten in USD ab. Die Währung bestimmt nur die Darstellung, es findet keine Umrechnung statt.</p>
           </Section>
 
           <Section title="Footer-Links">

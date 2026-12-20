@@ -197,7 +197,7 @@ export function BudgetDialog({ open, onOpenChange, entity, candidates, available
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">Modell-Budgets</p>
-                <p className="text-xs text-muted-foreground">Zusätzliche Limits für einzelne Modelle (erfordert LiteLLM Enterprise)</p>
+                <p className="text-xs text-muted-foreground">Zusätzliche Limits für einzelne Modelle (erfordert die Enterprise-Lizenz des Inference Backends)</p>
               </div>
               <Button
                 type="button"

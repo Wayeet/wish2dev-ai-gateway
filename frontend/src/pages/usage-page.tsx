@@ -69,7 +69,7 @@ export default function UsagePage() {
   const header = (
     <PageHeader
       title="Nutzung"
-      description="Alle Kennzahlen aus LiteLLM – Kosten, Anfragen, Tokens, Caching und Latenz, aufgeschlüsselt nach Modell, Provider, Key, Team und User."
+      description="Alle Kennzahlen aus dem Inference Backend – Kosten, Anfragen, Tokens, Caching und Latenz, aufgeschlüsselt nach Modell, Provider, Key, Team und User."
       actions={
         <>
           <Select value={model} onValueChange={setModel}>

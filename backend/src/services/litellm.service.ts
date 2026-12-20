@@ -19,6 +19,11 @@ export class LiteLLMError extends HttpError {
   }
 }
 
+/** Entfernt den Produktnamen des Backends aus Texten, die an den Browser gehen. */
+function sanitize(text: string): string {
+  return text.replace(/lite[\s_-]?llm/gi, 'Inference Backend');
+}
+
 function extractErrorMessage(payload: unknown): string | undefined {
   if (!payload || typeof payload !== 'object') return typeof payload === 'string' ? payload : undefined;
   const p = payload as Record<string, unknown>;
@@ -57,7 +62,7 @@ export async function litellmRequest<T>(path: string, options: RequestOptions = 
     });
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    throw new LiteLLMError(503, `LiteLLM ist nicht erreichbar (${reason})`);
+    throw new LiteLLMError(503, `Das Inference Backend ist nicht erreichbar (${sanitize(reason)})`);
   }
 
   const text = await response.text();
@@ -71,19 +76,19 @@ export async function litellmRequest<T>(path: string, options: RequestOptions = 
   }
 
   if (!response.ok) {
-    const message = extractErrorMessage(payload) ?? response.statusText;
+    const message = sanitize(extractErrorMessage(payload) ?? response.statusText);
     // Einige Funktionen (Guardrails pro Team/Key, Modell-Budgets) setzen LiteLLM Enterprise voraus.
     if (/enterprise license|premium user|not_premium_user/i.test(message)) {
       throw new LiteLLMError(
         400,
-        'Diese Funktion erfordert eine LiteLLM-Enterprise-Lizenz in der angebundenen Instanz.',
+        'Diese Funktion erfordert eine Enterprise-Lizenz des Inference Backends.',
         message,
       );
     }
     if (response.status === 401 || response.status === 403) {
-      throw new LiteLLMError(response.status, `LiteLLM hat den API-Key abgelehnt: ${message}`);
+      throw new LiteLLMError(response.status, `Das Inference Backend hat den API-Key abgelehnt: ${message}`);
     }
-    throw new LiteLLMError(response.status, `LiteLLM-Fehler (${response.status}): ${message}`);
+    throw new LiteLLMError(response.status, `Fehler des Inference Backends (${response.status}): ${message}`);
   }
 
   return payload as T;

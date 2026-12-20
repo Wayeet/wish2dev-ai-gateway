@@ -11,11 +11,11 @@ export const healthController = {
   async ready(_req: Request, res: Response) {
     try {
       await litellm.getFirst(['/health/liveliness', '/health/liveness']);
-      res.json({ status: 'ok', litellm: 'reachable' });
+      res.json({ status: 'ok', backend: 'reachable' });
     } catch (error) {
       res.status(503).json({
         status: 'degraded',
-        litellm: 'unreachable',
+        backend: 'unreachable',
         error: error instanceof Error ? error.message : String(error),
       });
     }
