@@ -174,9 +174,29 @@ docker compose up -d --build     # → http://localhost:3000  (admin / bitte-aen
 
 Health-Endpunkte: `GET /api/health` (Liveness) und `GET /api/health/ready` (prüft zusätzlich LiteLLM).
 
+### Image aus der GitHub Container Registry
+
+Die Pipeline [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) baut das Image automatisch und legt es unter `ghcr.io/wayeet/wish2dev-ai-gateway` ab:
+
+| Auslöser | Tags |
+|---|---|
+| Push auf `main` | `:main`, `:sha-<kurz>` |
+| Git-Tag `v1.2.3` | `:1.2.3`, `:1.2`, `:latest` |
+| Pull Request | nur Test-Build, kein Push |
+
+Release erstellen: `git tag v1.0.0 && git push origin v1.0.0`
+
+Das Image ist neutral – das Branding kommt zur Laufzeit aus dem Config-Volume. Ist das Paket privat, muss sich der Server einmalig anmelden (Personal Access Token mit Scope `read:packages`):
+
+```bash
+echo <TOKEN> | docker login ghcr.io -u <github-user> --password-stdin
+```
+
+Update auf dem Server: Tag in der Compose-Datei anpassen, dann `docker compose pull ai-gateway-dashboard && docker compose up -d ai-gateway-dashboard`.
+
 ### In einen bestehenden LiteLLM-Stack einbinden
 
-1. Image bauen bzw. in die eigene Registry pushen (oder per `build:` auf dieses Repo verweisen).
+1. Image bereitstellen – am einfachsten über die GitHub Container Registry (siehe unten). Alternativ selbst bauen und per `build:` auf dieses Repo verweisen.
 2. Den Service aus [`docker-compose.example.yml`](docker-compose.example.yml) in die vorhandene `docker-compose.yml` übernehmen. Wichtig: Dashboard und LiteLLM müssen im **selben Docker-Netzwerk** sein, dann ist LiteLLM unter seinem Service-Namen erreichbar (`LITELLM_BASE_URL=http://litellm:4000`).
 3. In der `.env` des Stacks ergänzen:
    ```env
@@ -184,7 +204,7 @@ Health-Endpunkte: `GET /api/health` (Liveness) und `GET /api/health/ready` (prü
    DASHBOARD_ADMIN_PASSWORD=ein-sicheres-passwort
    DASHBOARD_JWT_SECRET=$(openssl rand -hex 32)
    ```
-4. Für das Branding ein Verzeichnis `./dashboard-branding` anlegen (oder leer lassen – es wird beim ersten Start befüllt) und als `/app/config` mounten. Eigene Logos dort ablegen und in `branding.json` referenzieren.
+4. Für das Branding ein Verzeichnis `./dashboard-branding` anlegen (oder leer lassen – es wird beim ersten Start befüllt) und als `/app/config` mounten. Eigene Logos dort ablegen und in `branding.json` referenzieren. Der Container läuft als UID 1000 – der Ordner muss beschreibbar sein: `sudo chown -R 1000:1000 dashboard-branding`.
 5. `docker compose up -d ai-gateway-dashboard`
 6. Hinter einem TLS-Reverse-Proxy `COOKIE_SECURE=true` und `TRUST_PROXY=true` setzen. Das LiteLLM-UI selbst muss nicht mehr öffentlich erreichbar sein.
 

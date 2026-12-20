@@ -9,7 +9,9 @@ services:
   #   …
 
   ai-gateway-dashboard:
-    image: wish2dev/ai-gateway-dashboard:latest   # oder: build: ./wish2dev-ai-gateway
+    # Von der GitHub-CI gebaut (.github/workflows/docker-publish.yml).
+    # Für Produktion besser eine feste Version pinnen, z.B. :1.0.0
+    image: ghcr.io/wayeet/wish2dev-ai-gateway:latest   # oder: build: ./wish2dev-ai-gateway
     restart: unless-stopped
     depends_on:
       - litellm
