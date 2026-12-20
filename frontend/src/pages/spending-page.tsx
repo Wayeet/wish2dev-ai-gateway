@@ -26,7 +26,7 @@ const TABS: { key: 'teams' | 'users' | 'keys'; type: BudgetTargetType; label: st
 export default function SpendingPage() {
   const { can } = useAuth();
   const canEdit = can('spending.edit');
-  const [onlyWithBudget, setOnlyWithBudget] = useState(false);
+  const [onlyWithBudget, setOnlyWithBudget] = useState(true);
   const [dialog, setDialog] = useState<{ open: boolean; entity: BudgetEntity | null }>({ open: false, entity: null });
 
   const { data, error, isPending, refetch } = useQuery({
