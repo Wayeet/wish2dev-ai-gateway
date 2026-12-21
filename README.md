@@ -115,7 +115,10 @@ Alle Logos, Farben und Texte stehen in **`config/branding.json`**. Die Datei wir
   "companyName": "Wish2Dev",
   "appName": "AI Gateway",
   "tagline": "Transparenz über KI-Nutzung, Kosten und Guardrails",
-  "logo": { "light": "logo-light.png", "dark": "logo-dark.png", "icon": "icon.png" },
+  "logo": {
+    "light": "logo-light.png", "dark": "logo-dark.png", "darkInvert": false,
+    "icon": "icon.png", "iconDark": null, "iconDarkInvert": false
+  },
   "favicon": "icon.png",
   "colors": {
     "primary": "#43c6ff",            // Hauptfarbe
@@ -134,6 +137,7 @@ Alle Logos, Farben und Texte stehen in **`config/branding.json`**. Die Datei wir
 ```
 
 * Logo-Angaben sind **Dateinamen in `config/assets/`** oder absolute URLs.
+* Für den dunklen Modus gibt es je Logo zwei Wege: eine eigene Datei (`dark` bzw. `iconDark`) **oder** `darkInvert` bzw. `iconDarkInvert: true` – dann wird das helle Bild automatisch invertiert (Schwarz ↔ Weiß, Farbtöne bleiben weitgehend erhalten). Ist keins von beidem gesetzt, wird das helle Bild verwendet.
 * Die Diagrammfarben sind in fester Reihenfolge auf Unterscheidbarkeit bei Farbfehlsichtigkeit geprüft (hell und dunkel getrennt). Bei eigenen Farben bitte erneut prüfen.
 * `currency` steuert nur die Darstellung – LiteLLM rechnet in USD ab, es findet keine Umrechnung statt.
 

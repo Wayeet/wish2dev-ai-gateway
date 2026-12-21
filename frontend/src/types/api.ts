@@ -37,7 +37,16 @@ export interface Branding {
   companyName: string;
   appName: string;
   tagline: string;
-  logo: { light: string | null; dark: string | null; icon: string | null };
+  logo: {
+    light: string | null;
+    dark: string | null;
+    /** Dunkler Modus: helles Logo farbinvertiert statt `dark` verwenden. */
+    darkInvert: boolean;
+    icon: string | null;
+    iconDark: string | null;
+    /** Dunkler Modus: Icon farbinvertiert statt `iconDark` verwenden. */
+    iconDarkInvert: boolean;
+  };
   favicon: string | null;
   colors: {
     primary: string;

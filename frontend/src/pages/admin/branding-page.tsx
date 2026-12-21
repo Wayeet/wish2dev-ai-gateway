@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ImageUp, Loader2, Plus, RotateCcw, Save, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { Switch } from '@/components/animate-ui/components/radix/switch';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/animate-ui/components/radix/accordion';
 import { PageHeader, Section } from '@/components/common/page-header';
 import { ErrorState, PageSkeleton } from '@/components/common/states';
@@ -11,13 +12,23 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
+import { INVERT_FILTER, resolveBrandImage } from '@/lib/branding-logo';
 import type { Branding } from '@/types/api';
 
 /** Rohformat aus branding.json – Logos als Dateinamen im Assets-Verzeichnis. */
-type RawBranding = Omit<Branding, 'logo' | 'favicon'> & {
-  logo: { light: string | null; dark: string | null; icon: string | null };
-  favicon: string | null;
-};
+type RawBranding = Branding;
+
+type ImageSlotKey = 'light' | 'dark' | 'icon' | 'iconDark' | 'favicon';
+
+interface ImageSlot {
+  key: ImageSlotKey;
+  label: string;
+  value: string | null;
+  /** Vorschau auf dunklem Hintergrund. */
+  dark?: boolean;
+  /** Option „Helles Bild invertieren“ für Dark-Mode-Slots. */
+  invert?: { checked: boolean; source: string | null; onChange: (checked: boolean) => void };
+}
 
 interface Asset {
   name: string;
@@ -102,8 +113,15 @@ export default function BrandingPage() {
               assets={data.assets}
               slots={[
                 { key: 'light', label: 'Logo (heller Modus)', value: draft.logo.light },
-                { key: 'dark', label: 'Logo (dunkler Modus)', value: draft.logo.dark },
-                { key: 'icon', label: 'Icon (Navigation)', value: draft.logo.icon },
+                {
+                  key: 'dark', label: 'Logo (dunkler Modus)', value: draft.logo.dark, dark: true,
+                  invert: { checked: draft.logo.darkInvert, source: draft.logo.light, onChange: (v) => set('logo', { ...draft.logo, darkInvert: v }) },
+                },
+                { key: 'icon', label: 'Icon Navigation (heller Modus)', value: draft.logo.icon },
+                {
+                  key: 'iconDark', label: 'Icon Navigation (dunkler Modus)', value: draft.logo.iconDark, dark: true,
+                  invert: { checked: draft.logo.iconDarkInvert, source: draft.logo.icon, onChange: (v) => set('logo', { ...draft.logo, iconDarkInvert: v }) },
+                },
                 { key: 'favicon', label: 'Favicon', value: draft.favicon },
               ]}
               onChange={(slot, value) => (slot === 'favicon' ? set('favicon', value) : set('logo', { ...draft.logo, [slot]: value }))}
@@ -209,7 +227,7 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
   );
 }
 
-function AssetManager({ assets, slots, onChange, assetUrl }: { assets: Asset[]; slots: { key: string; label: string; value: string | null }[]; onChange: (slot: string, value: string | null) => void; assetUrl: (n: string | null) => string | null }) {
+function AssetManager({ assets, slots, onChange, assetUrl }: { assets: Asset[]; slots: ImageSlot[]; onChange: (slot: ImageSlotKey, value: string | null) => void; assetUrl: (n: string | null) => string | null }) {
   const queryClient = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -243,14 +261,22 @@ function AssetManager({ assets, slots, onChange, assetUrl }: { assets: Asset[]; 
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        {slots.map((slot) => (
+        {slots.map((slot) => {
+          const inverted = !!slot.invert?.checked;
+          const preview = inverted ? slot.invert!.source : slot.value;
+          const switchId = `invert-${slot.key}`;
+          return (
           <div key={slot.key} className="space-y-2">
             <Label>{slot.label}</Label>
             <div className="flex items-center gap-3">
-              <div className={`grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl border ${slot.key === 'dark' ? 'bg-slate-900' : 'bg-white'}`}>
-                {slot.value ? <img src={assetUrl(slot.value) ?? ''} alt="" className="max-h-12 max-w-12 object-contain" /> : <span className="text-[10px] text-slate-400">leer</span>}
+              <div className={`grid size-14 shrink-0 place-items-center overflow-hidden rounded-xl border ${slot.dark ? 'bg-slate-900' : 'bg-white'}`}>
+                {preview ? (
+                  <img src={assetUrl(preview) ?? ''} alt="" className="max-h-12 max-w-12 object-contain" style={inverted ? { filter: INVERT_FILTER } : undefined} />
+                ) : (
+                  <span className="text-[10px] text-slate-400">leer</span>
+                )}
               </div>
-              <Select value={slot.value ?? NONE} onValueChange={(v) => onChange(slot.key, v === NONE ? null : v)}>
+              <Select value={slot.value ?? NONE} disabled={inverted} onValueChange={(v) => onChange(slot.key, v === NONE ? null : v)}>
                 <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value={NONE}>Keins</SelectItem>
@@ -259,8 +285,17 @@ function AssetManager({ assets, slots, onChange, assetUrl }: { assets: Asset[]; 
                 </SelectContent>
               </Select>
             </div>
+            {slot.invert && (
+              <div className="flex items-center gap-2">
+                <Switch id={switchId} checked={inverted} onCheckedChange={slot.invert.onChange} />
+                <Label htmlFor={switchId} className="text-xs font-normal text-muted-foreground">
+                  Helles Bild invertieren (z.&nbsp;B. schwarz → weiß)
+                </Label>
+              </div>
+            )}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       <div className="rounded-xl border border-dashed p-4">
@@ -293,18 +328,19 @@ function Preview({ draft, assetUrl }: { draft: RawBranding; assetUrl: (n: string
       <div className="space-y-3">
         {(['light', 'dark'] as const).map((mode) => {
           const dark = mode === 'dark';
-          const logo = assetUrl(dark ? (draft.logo.dark ?? draft.logo.light) : draft.logo.light);
-          const icon = assetUrl(draft.logo.icon);
+          const logo = resolveBrandImage(draft.logo, 'full', mode);
+          const icon = resolveBrandImage(draft.logo, 'icon', mode);
+          const style = (inv: boolean) => (inv ? { filter: INVERT_FILTER } : undefined);
           return (
             <div key={mode} className="overflow-hidden rounded-xl border" style={{ background: dark ? '#111827' : '#f8fafc', color: dark ? '#f1f5f9' : '#0f172a', borderRadius: draft.theme.radius, fontFamily: draft.theme.fontFamily }}>
               <div className="flex items-center gap-2 border-b px-3 py-2" style={{ borderColor: dark ? '#1f2937' : '#e2e8f0' }}>
-                {icon && <img src={icon} alt="" className="size-6 object-contain" />}
+                {icon.src && <img src={assetUrl(icon.src) ?? ''} alt="" className="size-6 object-contain" style={style(icon.invert)} />}
                 <span className="text-xs font-semibold">{draft.companyName}</span>
                 <span className="text-[10px] opacity-60">{draft.appName}</span>
                 <span className="ml-auto h-1 w-10 rounded-full" style={{ background: c.primary }} />
               </div>
               <div className="space-y-3 p-3">
-                {logo && <img src={logo} alt="" className="h-10 object-contain" />}
+                {logo.src && <img src={assetUrl(logo.src) ?? ''} alt="" className="h-10 object-contain" style={style(logo.invert)} />}
                 <div className="flex gap-2">
                   <span className="rounded-md px-3 py-1.5 text-xs font-medium" style={{ background: c.primary, color: c.primaryForeground }}>Button</span>
                   <span className="rounded-md px-3 py-1.5 text-xs font-medium" style={{ background: c.accent, color: '#fff' }}>Akzent</span>

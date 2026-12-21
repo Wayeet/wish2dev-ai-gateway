@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { configureFormat } from '@/lib/format';
+import { resolveBrandImage, type ResolvedImage } from '@/lib/branding-logo';
 import type { Branding } from '@/types/api';
 import { ThemeProvider, useTheme } from './theme-provider';
 
@@ -9,7 +10,10 @@ interface BrandingContextValue {
   branding: Branding;
   /** Kategoriale Diagrammfarben für den aktuell aktiven Modus. */
   chartColors: string[];
-  logo: string | null;
+  /** Großes Logo für den aktiven Modus. */
+  logo: ResolvedImage;
+  /** Navigations-Icon für den aktiven Modus. */
+  icon: ResolvedImage;
   refresh: () => Promise<void>;
 }
 
@@ -19,7 +23,7 @@ export const FALLBACK_BRANDING: Branding = {
   companyName: 'Wish2Dev',
   appName: 'AI Gateway',
   tagline: '',
-  logo: { light: null, dark: null, icon: null },
+  logo: { light: null, dark: null, darkInvert: false, icon: null, iconDark: null, iconDarkInvert: false },
   favicon: null,
   colors: {
     primary: '#43c6ff',
@@ -69,9 +73,10 @@ function BrandingApplier({ branding, children, refresh }: { branding: Branding; 
   const { resolved } = useTheme();
   useEffect(() => applyBranding(branding, resolved), [branding, resolved]);
   const chartColors = resolved === 'dark' ? branding.colors.chartDark : branding.colors.chart;
-  const logo = (resolved === 'dark' ? branding.logo.dark : branding.logo.light) ?? branding.logo.light;
+  const logo = resolveBrandImage(branding.logo, 'full', resolved);
+  const icon = resolveBrandImage(branding.logo, 'icon', resolved);
   return (
-    <BrandingContext.Provider value={{ branding, chartColors, logo, refresh }}>{children}</BrandingContext.Provider>
+    <BrandingContext.Provider value={{ branding, chartColors, logo, icon, refresh }}>{children}</BrandingContext.Provider>
   );
 }
 

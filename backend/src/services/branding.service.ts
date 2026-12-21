@@ -20,9 +20,14 @@ export const brandingSchema = z.object({
     .object({
       light: assetRef.default(null),
       dark: assetRef.default(null),
+      /** Im dunklen Modus das helle Logo farbinvertiert verwenden (statt `dark`). */
+      darkInvert: z.boolean().default(false),
       icon: assetRef.default(null),
+      iconDark: assetRef.default(null),
+      /** Im dunklen Modus das Icon farbinvertiert verwenden (statt `iconDark`). */
+      iconDarkInvert: z.boolean().default(false),
     })
-    .default({ light: null, dark: null, icon: null }),
+    .default({ light: null, dark: null, darkInvert: false, icon: null, iconDark: null, iconDarkInvert: false }),
   favicon: assetRef.default(null),
   colors: z
     .object({
@@ -114,8 +119,11 @@ export const brandingService = {
       ...config,
       logo: {
         light: resolveAssetUrl(config.logo.light),
-        dark: resolveAssetUrl(config.logo.dark ?? config.logo.light),
+        dark: resolveAssetUrl(config.logo.dark),
+        darkInvert: config.logo.darkInvert,
         icon: resolveAssetUrl(config.logo.icon),
+        iconDark: resolveAssetUrl(config.logo.iconDark),
+        iconDarkInvert: config.logo.iconDarkInvert,
       },
       favicon: resolveAssetUrl(config.favicon ?? config.logo.icon),
     };
@@ -154,7 +162,7 @@ export const brandingService = {
     const target = path.join(env.BRANDING_ASSETS_DIR, safe);
     if (!fs.existsSync(target)) throw HttpError.notFound('Datei nicht gefunden');
     const config = this.get();
-    const inUse = [config.logo.light, config.logo.dark, config.logo.icon, config.favicon].includes(safe);
+    const inUse = [config.logo.light, config.logo.dark, config.logo.icon, config.logo.iconDark, config.favicon].includes(safe);
     if (inUse) throw HttpError.badRequest('Die Datei wird im Branding verwendet und kann nicht gelöscht werden');
     fs.rmSync(target);
   },

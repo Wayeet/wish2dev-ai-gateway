@@ -5,7 +5,10 @@
   "logo": {
     "light": "logo-light.png",
     "dark": "logo-dark.png",
-    "icon": "icon.png"
+    "darkInvert": false,
+    "icon": "icon.png",
+    "iconDark": null,
+    "iconDarkInvert": false
   },
   "favicon": "icon.png",
   "colors": {
